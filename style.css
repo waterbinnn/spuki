@@ -1,0 +1,315 @@
+/* A bright photo studio: a pale grey wall, a near-white floor, near-black type, hot-pink touches. */
+:root {
+  --ink: #161616;
+  --paper: #f4f4f4;
+  --mute: #4f4f4f;
+  --soft: #2b2b2b;      /* secondary text */
+  --line: rgba(0, 0, 0, 0.14);   /* hairlines */
+  --well: rgba(255, 255, 255, 0.5);   /* code */
+  --pink: #ff2d8a;
+  --gutter: 16px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  /* The wall: pale grey, with soft daylight falling on it from the right, low down by the speakers. */
+  background:
+    radial-gradient(55% 45% at 78% 64%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%) fixed,
+    linear-gradient(#d3d3d3, #e2e2e2 75%) fixed, #dcdcdc;
+  color: var(--ink);
+  font: 400 14px/1.4 "Pretendard", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 var(--gutter);
+}
+
+/* Stays on top as the intro scrolls under it; the rule keeps to the gutters like the rest. */
+header.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 56px;
+  margin: 0;
+  padding: 0 var(--gutter);
+  background: linear-gradient(var(--line), var(--line)) var(--gutter) 100% / calc(100% - var(--gutter) * 2) 1px no-repeat;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+
+.logo { display: block; line-height: 0; }
+#wordmark { height: 30px; width: auto; shape-rendering: crispEdges; }
+#wordmark rect { fill: var(--ink); }
+#wordmark rect.note { fill: var(--pink); }
+
+nav { display: flex; gap: 28px; font-size: 16px; }
+nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* The first screen. The stage behind it is fixed, so the speaker stays while the intro scrolls by. */
+/* Clips what waits off its edges (the closed console sits past the right edge), or the page would
+   scroll sideways. The intro's fixed console is not clipped by it. */
+main { position: relative; height: calc(100svh - 56px); min-height: 420px; overflow: clip; }
+
+#stage { position: fixed; inset: 0; cursor: grab; touch-action: pan-y; }
+#stage:active { cursor: grabbing; }
+#stage.over-speaker { cursor: pointer; }
+/* Under the picked one in the row: the notes' pink pixel and its name in the console's dot face.
+   Gone with the row when the console or a document comes in. */
+.pick-mark {
+  position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: var(--gallery, 1);
+}
+.pick-mark i { width: 5px; height: 5px; background: var(--pink); }
+.pick-mark .dot { height: 10px; width: auto; fill: var(--ink); }
+#stage canvas { display: block; outline: none; }
+
+.loading {
+  position: absolute;
+  pointer-events: none;
+}
+/* What this is, and the download, centred over the speaker. */
+/* The words, as a magazine caption: small, regular weight, two narrow columns in the top left,
+   so the speakers are what you see. */
+.intro {
+  position: absolute; left: max(var(--gutter), 6vw); top: 32px; z-index: 1;
+  display: flex; gap: 18px;
+  font-size: 13px; line-height: 1.35; letter-spacing: 0;
+}
+.caption-col { width: 168px; }
+.caption-col > * + * { margin-top: 0.35em; }
+.intro h1 { font: inherit; }
+.hero-download { display: inline-block; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.hero-download:hover { color: var(--pink); }
+/* The showroom's floor: lighter than the wall, from the seam just behind the row down, with a
+   bright edge where the two meet. main.js sets --seam (px) and --gallery (1 while the row is out). */
+.seam {
+  position: fixed; left: 0; right: 0; top: var(--seam, 70%); bottom: 0; pointer-events: none;
+  background: linear-gradient(#e6e6e6, #dedede 35%, #d5d5d5);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.6);
+  opacity: var(--gallery, 1);
+}
+/* The console and the documents come in over where the headline stands. */
+.intro { transition: opacity 0.3s; }
+.console-open .intro, .doc-open .intro { opacity: 0; pointer-events: none; }
+/* The sample track, bottom left: play it, then shape it with the EQ. */
+.play {
+  position: absolute;
+  bottom: 10px;
+  left: var(--gutter);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.play i {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent currentColor;
+}
+.play[aria-pressed="true"] i { width: 8px; height: 10px; border: 0; border-left: 3px solid; border-right: 3px solid; }
+.play-track { color: var(--mute); }
+.play:hover [data-label] { text-decoration: underline; text-underline-offset: 3px; }
+.loading { top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--mute); }
+.loading[hidden] { display: none; }
+
+/* For whoever looks closely: barely there. */
+.credit { position: absolute; right: var(--gutter); bottom: 16px; z-index: 1; font-size: 11px; color: var(--mute); white-space: nowrap; }
+.credit:hover { color: var(--ink); }
+.console-open .credit { opacity: 0; pointer-events: none; }
+
+/* The console itself, sliding in from the right at the app's 534×704 proportions and its size on
+   screen (the volume keys stick out past the body's right edge, so the body clips itself, not
+   this box). */
+.console {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--gutter) + 40px);
+  /* Two thirds of the screen's height (564 px on a 900 px window), growing and shrinking with the
+     window; on a narrow one, no wider than 40% of it, so the speaker keeps its side. */
+  height: min(67%, 40vw * 704 / 534);
+  aspect-ratio: 534 / 704;
+  transform: translate(calc(100% + 140px), -50%);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
+}
+.console-open .console { transform: translate(0, -50%); opacity: 1; }
+.play { transition: opacity 0.3s; }
+
+.deck { position: absolute; left: 0; top: 0; width: 534px; height: 704px; transform-origin: 0 0; user-select: none; }
+.deck > *, .deck-face > * { position: absolute; }
+.deck-face { left: 0; top: 0; width: 528px; height: 704px; border-radius: 22px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.8); }
+.deck-body { inset: 0; width: 528px; height: 704px; }
+/* console.js sets --grain and the other theme values on .deck. */
+.deck-grain { inset: 0; width: 528px; height: 704px; mix-blend-mode: soft-light; opacity: var(--grain, 0.3); pointer-events: none; }
+.deck-screen { left: 24px; top: 30px; width: 480px; height: 360px; border-radius: 6px; box-shadow: var(--screen-edge, none); touch-action: none; }
+.deck-wheel { border-radius: 50%; touch-action: none; }
+.deck-disc { border-radius: 50%; cursor: pointer; }
+.deck-disc > * { position: absolute; }
+.deck-disc img { inset: 0; width: 100%; height: 100%; }
+.deck-cap-grain { inset: 3px; width: auto; height: auto; border-radius: 50%; opacity: var(--cap-grain, 0); }
+.deck-disc .deck-cap-grain { width: calc(100% - 6px); height: calc(100% - 6px); }
+/* The logo's note on the centre button: in the primary colour while sound plays. */
+.deck-note {
+  left: 50%; top: 50%; width: 18px; height: 24px; margin: -12px 0 0 -9px;
+  fill: var(--lit, #ff5ea3); filter: var(--glow, none); pointer-events: none;
+}
+.deck-note.off { fill: var(--note-off, #292929); filter: none; }
+/* Where an EQ curve is pasted: a text box over the screen, in the screen's own ink. console.js places it. */
+.deck-paste {
+  box-sizing: border-box; padding: 8px; border: 0; outline: 0; resize: none; background: none;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink, #f4ecd8); caret-color: var(--lit, #ff5ea3);
+}
+.deck-paste::placeholder { color: var(--dim, #777); opacity: 1; }
+/* Only the strip past the body's edge shows; pressed, a key goes in. */
+.deck-side { z-index: 1; left: 518px; width: 16px; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; touch-action: none; }
+.deck-side img { position: absolute; left: 6px; top: -2px; width: 10px; height: 52px; clip-path: inset(0 0 0 4px); transition: transform 0.12s ease-out; }
+.deck-side:active img { transform: translateX(-2px); clip-path: inset(0 0 0 6px); transition-duration: 0.04s; }
+
+/* Guide and install: a panel from the right, like the text column on everyday-practice.com. */
+.doc {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  width: min(600px, 100vw);
+  display: grid;
+  grid-template-rows: 56px 1fr;
+  background: rgba(246, 246, 246, 0.92);
+  backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-left: 1px solid var(--line);
+  transform: translateX(100%);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.6s;
+  visibility: hidden;
+}
+.doc-open .doc { transform: none; visibility: visible; transition-delay: 0s; }
+.doc-open .play { opacity: 0; pointer-events: none; }
+/* Wide enough to see the page beside the document: the sample stays in reach, so a track
+   playing can still be stopped. */
+@media (min-width: 841px) {
+  .doc-open .play { opacity: 1; pointer-events: auto; }
+}
+
+.doc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.doc-tabs { display: flex; gap: 28px; font-size: 16px; }
+.doc-tabs a { color: var(--mute); }
+.doc-tabs a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.doc-end { display: flex; align-items: center; gap: 20px; }
+.doc-lang { font-size: 16px; color: var(--mute); }
+.doc-lang button { padding: 0; border: 0; background: none; font: inherit; color: var(--mute); cursor: pointer; }
+.doc-lang button[aria-pressed="true"] { color: var(--ink); }
+.doc-close { width: 32px; height: 32px; margin-right: -6px; padding: 6px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.doc-close svg { width: 100%; height: 100%; }
+
+.doc-body {
+  overflow: auto;
+  padding: 28px var(--gutter) 96px;
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: keep-all;
+  overscroll-behavior: contain;
+}
+.doc-body > * + * { margin-top: 16px; }
+.doc-kicker { font-size: 12px; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; }
+.doc-body h1 { margin-top: 6px; font-size: 32px; font-weight: 600; line-height: 1.25; letter-spacing: -0.03em; }
+.doc-lead { font-size: 17px; line-height: 1.65; }
+.doc-note { color: var(--mute); font-size: 13px; }
+.doc-body a:not(.doc-download) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc-body b { font-weight: 600; }
+
+.doc-body section { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); }
+.doc-body section > * + * { margin-top: 12px; }
+.doc-body h2 { display: flex; gap: 14px; align-items: baseline; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.doc-body h2 span { font-size: 12px; font-weight: 400; color: var(--mute); }
+
+.doc-body dl { display: grid; grid-template-columns: 120px 1fr; }
+.doc-body dt, .doc-body dd { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.doc-body dt { font-weight: 600; }
+.doc-body ul { padding-left: 1.1em; }
+.doc-body li + li { margin-top: 6px; }
+
+.doc-steps { list-style: none; counter-reset: step; }
+.doc-steps li { counter-increment: step; position: relative; padding: 12px 0 12px 44px; border-bottom: 1px solid var(--line); }
+.doc-steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 13px;
+  width: 26px; height: 26px; border: 1px solid var(--ink); border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px;
+}
+.doc-steps li p { margin-top: 2px; color: var(--soft); }
+
+.doc-body code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--well); padding: 1px 5px; border-radius: 3px; }
+kbd { font: 12px ui-monospace, Menlo, monospace; padding: 1px 6px; border: 1px solid var(--mute); border-bottom-width: 2px; border-radius: 4px; }
+
+.doc-download, .doc-try {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px; border: 1px solid var(--ink); border-radius: 999px;
+  background: var(--ink); color: #fff; font: inherit; font-size: 15px; cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.doc-download:hover { background: var(--pink); border-color: var(--pink); }
+.doc-try { background: none; color: var(--ink); }
+.doc-elsewhere > * + *, .doc-after > * + * { margin-top: 12px; }
+.doc-after { padding: 16px 18px; border: 1px solid var(--ink); border-radius: 12px; }
+.doc-drag { display: block; width: 240px; max-width: 100%; }
+.doc-drag rect, .doc-drag path { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.doc-drag .note { fill: var(--ink); stroke: none; shape-rendering: crispEdges; }   /* the favicon's pixel note */
+.doc-drag .arrow { stroke-dasharray: 6 5; animation: drag 1.2s linear infinite; }
+@keyframes drag { to { stroke-dashoffset: -11; } }
+@media (prefers-reduced-motion: reduce) { .doc-drag .arrow { animation: none; } }
+.doc-try:hover { background: var(--ink); color: var(--paper); }
+
+@media (max-width: 600px) {
+  .doc-body dl { grid-template-columns: 1fr; }
+  .doc-body dt { padding-bottom: 0; border-bottom: 0; }
+  .doc-body h1 { font-size: 26px; }
+}
+
+@media (max-width: 700px) {
+  .console {
+    top: auto;
+    bottom: 12px;
+    right: auto;
+    left: 50%;
+    height: min(52%, calc((100vw - 32px) * 704 / 534));
+    transform: translate(-50%, calc(100% + 40px));
+  }
+  .console-open .console { transform: translate(-50%, 0); }
+  /* The console comes up over it, with its own play key. */
+  .console-open .play { opacity: 0; pointer-events: none; }
+}
+
+@media (max-width: 600px) {
+  nav { gap: 18px; font-size: 14px; }
+  .play { bottom: 32px; }
+}
+
+/* ---------- The first screen says what this is, like the posters ---------- */
+@media (max-width: 700px) {
+  .intro { top: 20px; gap: 14px; font-size: 12px; }
+  .caption-col { width: auto; flex: 1; }
+}
